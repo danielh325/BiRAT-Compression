@@ -22,12 +22,6 @@ This is a local desktop tool that lets you select one or more source files/folde
 pip install -r requirements.txt
 ```
 
-If you want a minimal install for the desktop app only, these are the core packages:
-
-```bash
-pip install PySide6 APScheduler
-```
-
 ## Run
 From the project folder:
 ```bash
@@ -36,3 +30,34 @@ python desktop_app.py
 
 ## How It Works
 The GUI is built with PySide6 and uses a `QThread` worker to run compression without blocking the UI. Each selected path is passed to `compress_core.create_zip_outputs(...)`, which builds tasks for `_ALL.zip` and optional `_DICOM.zip`, then uses `zipfile` (with optional DEFLATE compression) and a small thread pool to create ZIPs in parallel. Scheduled runs are handled by APScheduler’s `BackgroundScheduler`, and the UI updates job state and logs as tasks progress.
+
+By default, ZIP compression uses a `balanced` speed profile (good size with faster runtime). You can override with:
+- `ZIP_SPEED_PROFILE=fast|balanced|smallest`
+- `USE_ZIP_COMPRESSION=true|false`
+- Compression level is forced to `9` in app workflow.
+- `ZIP_COMPRESSION_METHOD=lzma|deflate|bzip2`
+- `ZIP_SMART_STORE=true|false` (when true, already-compressed file types are stored without recompression for speed)
+- `ZIP_BACKEND=auto|zipfile|7zip` (`auto` uses 7-Zip for deflate level 9 when available)
+- `ZIP_7ZIP_BIN=/path/to/7zz` (optional override to 7-Zip binary)
+- `ZIP_7ZIP_THREADS=N` (controls 7-Zip multithread count)
+
+For fastest level-9 ZIP compression, install 7-Zip (`7zz`/`7z`) and use:
+- `ZIP_BACKEND=7zip`
+- `ZIP_COMPRESSION_METHOD=deflate`
+- `ZIP_COMPRESS_LEVEL=9`
+
+Optional FTP upload with FTP transfer compression (MODE Z):
+- `FTP_UPLOAD_ENABLED=true`
+- `FTP_HOST=...`
+- `FTP_PORT=21`
+- `FTP_USER=...`
+- `FTP_PASS=...`
+- `FTP_REMOTE_DIR=/optional/path`
+- `FTP_USE_TLS=true|false`
+- `FTP_MODE_Z=true|false` (attempt FTP transfer compression)
+- `FTP_TIMEOUT=30`
+
+For smaller DICOM ZIPs specifically:
+- `ZIP_DICOM_COMPRESSION_METHOD=lzma|deflate|bzip2` (default: `lzma`)
+- `ZIP_DICOM_SMART_STORE=true|false` (default: `false`)
+- `ZIP_DICOM_FORCE_COMPRESS_EXTENSIONS=.dcm,.ima` (default compresses these even when smart-store is on)

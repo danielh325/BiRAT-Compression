@@ -434,9 +434,10 @@ class MainWindow(QtWidgets.QMainWindow):
 
         options_card, options_layout = self.create_card(
             "Compression Options",
-            "DICOM studies are often already compressed. Enable this only if you need smaller ZIPs.",
+            "Compression is enabled by default for smaller ZIPs. Disable only if you need faster output.",
         )
         self.compress_checkbox = QtWidgets.QCheckBox("Enable compression (slower, smaller files)")
+        self.compress_checkbox.setChecked(True)
         options_layout.addWidget(self.compress_checkbox)
         layout.addWidget(options_card)
 
