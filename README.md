@@ -2,12 +2,12 @@
 
 # Stanford BiRAT Compression
 
-**A desktop app that finds, copies and zips DICOM studies**
+**A desktop app that finds and zips DICOM studies**
 
 <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
 <img alt="Qt" src="https://img.shields.io/badge/Qt-41CD52?style=flat-square&logo=qt&logoColor=white">
 
-[MIT License](LICENSE) · [Portfolio](https://danielh325.github.io/eunchan/)
+[MIT License](LICENSE) · [Portfolio](https://eunchan.dev)
 
 <img src="top_logo.png" alt="BiRAT logo" width="140">
 
@@ -28,10 +28,11 @@ A local desktop tool for archiving imaging studies. Choose one or more files or 
 
 For each `root_folder`, the app:
 
-1. Finds the first folder named `DICOM`, searching recursively.
-2. Copies it to `output_dir/{folder name}__DICOM_COPY/`.
-3. Creates `{folder name}__ALL.zip` with the entire `root_folder`.
-4. Creates `{folder name}__DICOM.zip` with only the `DICOM` folder.
+1. Finds the first folder with `dicom` in its name, searching recursively. Capitals do not matter.
+2. Creates `{folder name}_ALL.zip` with the entire `root_folder`.
+3. Creates `{folder name}_DICOM.zip` with only the DICOM folder. If you selected the DICOM folder itself, you get only the first archive.
+
+Your original files are never moved or changed.
 
 The interface is built with PySide6, and a `QThread` worker keeps it responsive. Each path goes to `compress_core.create_zip_outputs(...)`, which builds the ZIPs with `zipfile` and a small thread pool. APScheduler's `BackgroundScheduler` handles scheduled runs.
 
@@ -87,14 +88,14 @@ For the fastest level-9 compression, install 7-Zip (`7zz` or `7z`) and set `ZIP_
 
 ```
 desktop_app.py       the PySide6 interface and job scheduling
-compress_core.py     finding, copying, zipping and uploading
+compress_core.py     finding, zipping and uploading
 desktop_app.spec     PyInstaller build file
 requirements.txt     dependencies
 ```
 
 ## Limitations
 
-- Only the first folder named `DICOM` in each path gets its own archive.
+- Only the first DICOM folder in each path gets its own archive.
 - The app does not de-identify data. Remove patient information before you share an archive, and turn on `FTP_USE_TLS` for uploads.
 
 ---
@@ -103,6 +104,6 @@ requirements.txt     dependencies
 
 **Eunchan (Daniel) Hwang** · BME + CS at Duke
 
-[Portfolio](https://danielh325.github.io/eunchan/) · [GitHub](https://github.com/danielh325) · [LinkedIn](https://www.linkedin.com/in/eunchan-hwang) · [Google Scholar](https://scholar.google.com/citations?user=YrZVmdQAAAAJ) · [Email](mailto:eunchan.hwang@duke.edu)
+[Portfolio](https://eunchan.dev) · [GitHub](https://github.com/danielh325) · [LinkedIn](https://www.linkedin.com/in/eunchan-hwang) · [Google Scholar](https://scholar.google.com/citations?user=YrZVmdQAAAAJ) · [Email](mailto:eunchan.hwang@duke.edu)
 
 </div>
