@@ -2,20 +2,21 @@
 
 # Stanford BiRAT Compression
 
-**A desktop app that finds and zips DICOM studies**
+**A desktop app that finds and zips DICOM imaging studies**
 
-<img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
-<img alt="Qt" src="https://img.shields.io/badge/Qt-41CD52?style=flat-square&logo=qt&logoColor=white">
+[Eunchan Hwang](https://eunchan.dev)
 
-[MIT License](LICENSE) · [Portfolio](https://eunchan.dev)
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-6A1B9A?style=flat-square"></a>
 
-<img src="top_logo.png" alt="BiRAT logo" width="140">
+<img src="docs/preview.png" alt="The BiRAT Compression window with three example folders ready to archive" width="85%">
+
+<sub>The app with example folders</sub>
 
 </div>
 
-## Overview
+**In short:** choose files or folders and an output directory, and the app creates ZIP archives of the DICOM data, now or on a schedule. Your original files are never moved or changed.
 
-A local desktop tool for archiving imaging studies. Choose one or more files or folders and an output directory, and it creates ZIP archives of the DICOM data.
+**Built with** Python · PySide6 (Qt) · APScheduler · 7-Zip (optional)
 
 ## Highlights
 
@@ -32,13 +33,7 @@ For each `root_folder`, the app:
 2. Creates `{folder name}_ALL.zip` with the entire `root_folder`.
 3. Creates `{folder name}_DICOM.zip` with only the DICOM folder. If you selected the DICOM folder itself, you get only the first archive.
 
-Your original files are never moved or changed.
-
-The interface is built with PySide6, and a `QThread` worker keeps it responsive. Each path goes to `compress_core.create_zip_outputs(...)`, which builds the ZIPs with `zipfile` and a small thread pool. APScheduler's `BackgroundScheduler` handles scheduled runs.
-
-## Tech stack
-
-Python · PySide6 (Qt) · APScheduler · zipfile · 7-Zip (optional)
+A background worker does the zipping, so the window stays responsive.
 
 ## Getting started
 
@@ -52,9 +47,12 @@ pip install -r requirements.txt
 python desktop_app.py
 ```
 
-Use **Add file** or **Add Folder** to choose what to archive. **Add Path** is only for typing a path by hand. If you select items in the list, only those are processed. Otherwise, everything in the list is.
+Use **Add Files** or **Add Folder** to choose what to archive. **Add Path** is only for typing a path by hand. If you select items in the list, only those are processed. Otherwise, everything in the list is.
 
-### Settings
+<details>
+<summary><b>Settings</b></summary>
+
+<br>
 
 Set these as environment variables. All are optional.
 
@@ -84,10 +82,12 @@ For the fastest level-9 compression, install 7-Zip (`7zz` or `7z`) and set `ZIP_
 | `FTP_MODE_Z` | `true`, `false` | Try FTP transfer compression |
 | `FTP_TIMEOUT` | `30` | Timeout in seconds |
 
+</details>
+
 ## Project structure
 
 ```
-desktop_app.py       the PySide6 interface and job scheduling
+desktop_app.py       the interface and job scheduling
 compress_core.py     finding, zipping and uploading
 desktop_app.spec     PyInstaller build file
 requirements.txt     dependencies
@@ -98,12 +98,17 @@ requirements.txt     dependencies
 - Only the first DICOM folder in each path gets its own archive.
 - The app does not de-identify data. Remove patient information before you share an archive, and turn on `FTP_USE_TLS` for uploads.
 
+## License
+
+[MIT](LICENSE).
+
 ---
 
 <div align="center">
 
-**Eunchan (Daniel) Hwang** · BME + CS at Duke
+Questions or bugs? [Open an issue](https://github.com/danielh325/BiRAT-Compression/issues). If this helped you, a star helps others find it.
 
-[Portfolio](https://eunchan.dev) · [GitHub](https://github.com/danielh325) · [LinkedIn](https://www.linkedin.com/in/eunchan-hwang) · [Google Scholar](https://scholar.google.com/citations?user=YrZVmdQAAAAJ) · [Email](mailto:eunchan.hwang@duke.edu)
+**[Eunchan Hwang](https://eunchan.dev)** · BME + CS at Duke<br>
+[GitHub](https://github.com/danielh325) · [LinkedIn](https://www.linkedin.com/in/eunchan-hwang) · [Google Scholar](https://scholar.google.com/citations?user=YrZVmdQAAAAJ) · [Email](mailto:eunchan.hwang@duke.edu)
 
 </div>
