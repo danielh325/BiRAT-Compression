@@ -2,105 +2,94 @@
 
 # Stanford BiRAT Compression
 
-**A desktop app that finds and zips DICOM imaging studies**
+**A Mac and Windows app that makes preclinical PET/CT studies much smaller and gives every file back exactly**
 
 [Eunchan Hwang](https://eunchan.dev)
 
-<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-6A1B9A?style=flat-square"></a>
+<a href="https://github.com/danielh325/BiRAT-Compression/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/danielh325/BiRAT-Compression?style=flat-square&color=8c1515"></a>
 
-<img src="docs/preview.png" alt="The BiRAT Compression window with three example folders ready to archive" width="85%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
+  <img src="docs/preview.png" alt="The BiRAT Compress window with five example studies: two finished and checked, one compressing, one waiting and one ready" width="85%">
+</picture>
 
-<sub>The app with example folders</sub>
+<sub>The app with example studies. The two finished rows show sizes measured on a real study.</sub>
+
+### Download
+
+**[Windows](https://github.com/danielh325/BiRAT-Compression/releases/latest/download/BiRAT-Compress-Windows.zip)** · **[Mac, Apple silicon](https://github.com/danielh325/BiRAT-Compression/releases/latest/download/BiRAT-Compress-Mac-Apple-Silicon.zip)** · **[Mac, Intel](https://github.com/danielh325/BiRAT-Compression/releases/latest/download/BiRAT-Compress-Mac-Intel.zip)**
+
+<sub>Free. Needs macOS 15 or newer, or 64-bit Windows.</sub>
 
 </div>
 
-**In short:** choose files or folders and an output directory, and the app creates ZIP archives of the DICOM data, now or on a schedule. Your original files are never moved or changed.
+**In short:** drop a study folder on the window and press **Compress**. You get one small `.birat` file. The app then rebuilds every file from it and compares each one with the original. Your original files are never changed.
 
-**Built with** Python · PySide6 (Qt) · APScheduler · 7-Zip (optional)
+**Built with** Python · PySide6 (Qt) · NumPy · SciPy · imagecodecs · pydicom
 
 ## Highlights
 
-- **Batch jobs:** queue several files or folders, then run them all or only the ones you select.
-- **Run now or later:** jobs run in the background or on a schedule, with live status and logs.
-- **Fast:** archives are built in parallel, with an optional multithreaded 7-Zip backend.
-- **Optional FTP upload** with TLS and transfer compression.
+- **Smaller:** one whole 12.64 GB study became 4.64 GB.
+- **Exact:** a study is marked "Checked" only after every file was rebuilt and matched the original.
+- **Safe:** nothing is overwritten or deleted, and a stopped job leaves nothing behind.
+- **Now or later:** queue several studies and set a start time.
+- **Ordinary ZIP too,** for when the other person does not have the app.
+
+## Results
+
+| What was compressed | Files | Before | After | |
+|---|---:|---:|---:|---:|
+| A whole study, with the raw scanner data | 1,084 | 12.64 GB | 4.64 GB | **2.7× smaller** |
+| The same study without one raw data file and two images | 1,081 | 8.54 GB | 1.51 GB | **5.7× smaller** |
+
+Every file came back identical in both. Both rows are one study from one scanner, a Sofie GNEXT, so expect other studies to differ.
 
 ## How it works
 
-For each `root_folder`, the app:
+A scanner saves the same scan many times: in other units, cut into smaller pieces, or turned to another angle. An ordinary ZIP stores every copy. BiRAT Compress looks for files that were made from each other and stores the rule instead.
 
-1. Finds the first folder with `dicom` in its name, searching recursively. Capitals do not matter.
-2. Creates `{folder name}_ALL.zip` with the entire `root_folder`.
-3. Creates `{folder name}_DICOM.zip` with only the DICOM folder. If you selected the DICOM folder itself, you get only the first archive.
-
-A background worker does the zipping, so the window stays responsive.
+```mermaid
+flowchart LR
+    A[Study folder] --> B{Made from<br>another file?}
+    B -- yes --> C[Store the rule<br>and any differences]
+    B -- no --> D[Pack the data<br>for its file type]
+    C --> E[(One .birat file)]
+    D --> E
+    E --> F[Rebuild<br>every file]
+    F --> G{Same as the<br>original?}
+    G -- yes --> H[Checked]
+    G -- no --> I[Job fails,<br>no archive kept]
+```
 
 ## Getting started
 
-You need Python 3.9 or newer.
+1. Download the app for your computer above and unzip all of it.
+2. Open **BiRAT Compress**. The first start needs one extra step, because the app is not signed with a paid certificate:
+   - **Windows:** press **More info**, then **Run anyway**.
+   - **Mac:** open System Settings, then Privacy & Security, and press **Open Anyway**.
+3. Drop study folders on the window, or press **Add study**.
+4. Choose where to save, then press **Compress**. **Later…** sets a start time; the app has to stay open until then.
+5. To get a study back, press **Restore** and choose its `.birat` file.
 
-```bash
-git clone https://github.com/danielh325/BiRAT-Compression.git
-cd BiRAT-Compression
-python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-python desktop_app.py
-```
-
-Use **Add Files** or **Add Folder** to choose what to archive. **Add Path** is only for typing a path by hand. If you select items in the list, only those are processed. Otherwise, everything in the list is.
-
-<details>
-<summary><b>Settings</b></summary>
-
-<br>
-
-Set these as environment variables. All are optional.
-
-| ZIP setting | Values | Purpose |
-|---|---|---|
-| `ZIP_SPEED_PROFILE` | `fast`, `balanced`, `smallest` | Speed against size. Default `balanced` |
-| `USE_ZIP_COMPRESSION` | `true`, `false` | Turn compression on or off |
-| `ZIP_COMPRESSION_METHOD` | `lzma`, `deflate`, `bzip2` | Compression method |
-| `ZIP_COMPRESS_LEVEL` | `9` | The app always uses level 9 |
-| `ZIP_SMART_STORE` | `true`, `false` | Store already-compressed file types without recompressing |
-| `ZIP_BACKEND` | `auto`, `zipfile`, `7zip` | `auto` uses 7-Zip for deflate level 9 when available |
-| `ZIP_7ZIP_BIN` | path | Location of the 7-Zip binary |
-| `ZIP_7ZIP_THREADS` | number | 7-Zip thread count |
-| `ZIP_DICOM_COMPRESSION_METHOD` | `lzma`, `deflate`, `bzip2` | Method for DICOM ZIPs. Default `lzma` |
-| `ZIP_DICOM_SMART_STORE` | `true`, `false` | Smart store for DICOM ZIPs. Default `false` |
-| `ZIP_DICOM_FORCE_COMPRESS_EXTENSIONS` | `.dcm,.ima` | Always compress these, even with smart store on |
-
-For the fastest level-9 compression, install 7-Zip (`7zz` or `7z`) and set `ZIP_BACKEND=7zip` and `ZIP_COMPRESSION_METHOD=deflate`.
-
-| FTP setting | Values | Purpose |
-|---|---|---|
-| `FTP_UPLOAD_ENABLED` | `true`, `false` | Upload archives when done |
-| `FTP_HOST`, `FTP_PORT` | host, `21` | Server |
-| `FTP_USER`, `FTP_PASS` | text | Sign-in |
-| `FTP_REMOTE_DIR` | path | Destination folder |
-| `FTP_USE_TLS` | `true`, `false` | Encrypt the connection |
-| `FTP_MODE_Z` | `true`, `false` | Try FTP transfer compression |
-| `FTP_TIMEOUT` | `30` | Timeout in seconds |
-
-</details>
-
-## Project structure
-
-```
-desktop_app.py       the interface and job scheduling
-compress_core.py     finding, zipping and uploading
-desktop_app.spec     PyInstaller build file
-requirements.txt     dependencies
-```
+| Choice | What you get |
+|---|---|
+| **Smallest size (.birat)** | One file that only this app can open. |
+| **Ordinary ZIP** | Opens anywhere. DICOM images are shrunk without changing a pixel, unless you choose otherwise in **Options**. |
 
 ## Limitations
 
-- Only the first DICOM folder in each path gets its own archive.
-- The app does not de-identify data. Remove patient information before you share an archive, and turn on `FTP_USE_TLS` for uploads.
+- The best results need a Sofie GNEXT study. Other data still comes back exactly, but may shrink less.
+- A smaller scan cut out of a larger one is only recognized when both are in the folder you add.
+- The app does not de-identify data. Remove patient information before you share an archive.
+- The Windows app has only been tested on a small study so far. Keep your originals until you have restored an archive on your own computer.
 
 ## License
 
-[MIT](LICENSE).
+The version 2 apps are free to download and use. Their source code is not public.
+
+The [first version](https://github.com/danielh325/BiRAT-Compression/tree/f7e74955da648eac0facc9e95fa58d262844bf3e), a simpler app that finds DICOM studies and zips them, is open source under the [MIT License](LICENSE).
+
+The apps include [Qt for Python](https://doc.qt.io/qtforpython-6/) under the LGPLv3, and NumPy, SciPy, imagecodecs and pydicom under their own open-source licenses.
 
 ---
 
