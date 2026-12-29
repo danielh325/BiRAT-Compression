@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" width="128" alt="BiRAT logo">
+
 # Stanford BiRAT Compression
 
 **A Mac and Windows app that makes preclinical PET/CT studies much smaller and gives every file back exactly**
