@@ -50,16 +50,12 @@ A scanner saves the same scan many times: in other units, cut into smaller piece
 
 ```mermaid
 flowchart LR
-    A[Study folder] --> B{Made from<br>another file?}
-    B -- yes --> C[Store the rule<br>and any differences]
-    B -- no --> D[Pack the data<br>for its file type]
-    C --> E[(One .birat file)]
-    D --> E
-    E --> F[Rebuild<br>every file]
-    F --> G{Same as the<br>original?}
-    G -- yes --> H[Checked]
-    G -- no --> I[Job fails,<br>no archive kept]
+    A[Study folder] --> B[Find files made<br>from each other]
+    B --> C[(One .birat<br>file)]
+    C --> D[Rebuild and<br>compare]
 ```
+
+Before a study is marked "Checked", the app rebuilds every file and compares it with the original. If even one file differs, the job fails and no archive is kept.
 
 ## Getting started
 
