@@ -48,12 +48,7 @@ Every file came back identical in both. Both rows are one study from one scanner
 
 A scanner saves the same scan many times: in other units, cut into smaller pieces, or turned to another angle. An ordinary ZIP stores every copy. BiRAT Compress looks for files that were made from each other and stores the rule instead.
 
-```mermaid
-flowchart LR
-    A[Study folder] --> B[Find files made<br>from each other]
-    B --> C[(One .birat<br>file)]
-    C --> D[Rebuild and<br>compare]
-```
+<img src="docs/how-it-works.svg" alt="Four steps: study folder, find files made from each other, write one .birat file, then rebuild every file and compare it with the original" width="100%">
 
 Before a study is marked "Checked", the app rebuilds every file and compares it with the original. If even one file differs, the job fails and no archive is kept.
 
